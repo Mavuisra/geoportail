@@ -1,0 +1,712 @@
+{% extends 'mygeo/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - GeoPortail{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #facc15 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        border: 1px solid #f3f4f6;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    .stat-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0.5rem 0 0.25rem 0;
+    }
+    
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin: 0;
+    }
+    
+    .chart-container {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        border: 1px solid #f3f4f6;
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1rem;
+        color: white;
+    }
+    
+    .quick-action {
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .quick-action:hover {
+        border-color: #22c55e;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .quick-action-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .section-title i {
+        margin-right: 0.5rem;
+        color: #22c55e;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="px-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-4xl font-bold mb-2">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard Exécutif
+                </h1>
+                <p class="text-xl opacity-90">Vue d'ensemble du système d'assainissement urbain de Kinshasa</p>
+                <p class="text-sm opacity-75 mt-2">
+                    <i class="fas fa-calendar mr-2"></i>Dernière mise à jour : {{ now|date:"d/m/Y à H:i" }}
+                </p>
+            </div>
+            <div class="text-right">
+                <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                    <p class="text-sm opacity-75">Bienvenue,</p>
+                    <p class="text-lg font-semibold">{{ user.get_full_name|default:user.username }}</p>
+                    <p class="text-sm opacity-75">{{ user.get_role_display }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="px-6">
+    <!-- Statistiques principales -->
+    <div class="mb-8">
+        <h2 class="section-title">
+            <i class="fas fa-chart-line"></i>Indicateurs Clés de Performance
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Collectes -->
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="stat-number">{{ stats.total_collectes }}</div>
+                        <p class="stat-label">Collectes réalisées</p>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+                        <i class="fas fa-recycle"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Déchets collectés -->
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="stat-number">{{ stats.total_weight|floatformat:0 }} kg</div>
+                        <p class="stat-label">Déchets collectés</p>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #facc15 0%, #eab308 100%);">
+                        <i class="fas fa-weight-hanging"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Véhicules actifs -->
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="stat-number">{{ stats.active_vehicles }}</div>
+                        <p class="stat-label">Véhicules actifs</p>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Anomalies -->
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="stat-number">{{ stats.open_anomalies }}</div>
+                        <p class="stat-label">Anomalies ouvertes</p>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="mb-8">
+        <h2 class="section-title">
+            <i class="fas fa-bolt"></i>Actions Rapides
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <a href="{% url 'mygeo:map' %}" class="quick-action">
+                <div class="quick-action-icon" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+                    <i class="fas fa-map"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-1">Voir la Carte</h3>
+                <p class="text-sm text-gray-600">Visualiser les données géographiques</p>
+            </a>
+            
+            <a href="{% url 'mygeo:missions' %}" class="quick-action">
+                <div class="quick-action-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-1">Gérer les Missions</h3>
+                <p class="text-sm text-gray-600">Assigner et suivre les tâches</p>
+            </a>
+            
+            {% if user.role == 'ADMIN' or user.role == 'SUPERVISOR' %}
+            <a href="/admin/" class="quick-action">
+                <div class="quick-action-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-1">Administration</h3>
+                <p class="text-sm text-gray-600">Configurer le système</p>
+            </a>
+            {% endif %}
+            
+            <a href="#" class="quick-action" onclick="alert('Fonctionnalité en développement')">
+                <div class="quick-action-icon" style="background: linear-gradient(135deg, #facc15 0%, #eab308 100%);">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-1">Rapports</h3>
+                <p class="text-sm text-gray-600">Générer des rapports</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Activité récente -->
+        <div class="chart-container">
+            <h3 class="section-title">
+                <i class="fas fa-clock"></i>Activité Récente
+            </h3>
+            <div class="space-y-4">
+                {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+                        <i class="fas fa-{{ activity.icon }}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">{{ activity.title }}</p>
+                        <p class="text-sm text-gray-600">{{ activity.description }}</p>
+                        <p class="text-xs text-gray-500">{{ activity.timestamp|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-inbox text-4xl mb-4"></i>
+                    <p>Aucune activité récente</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Missions en cours -->
+        <div class="chart-container">
+            <h3 class="section-title">
+                <i class="fas fa-tasks"></i>Missions en Cours
+            </h3>
+            <div class="space-y-4">
+                {% for mission in recent_missions %}
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">{{ mission.title }}</p>
+                        <p class="text-sm text-gray-600">
+                            {% if mission.assigned_to %}
+                                Assigné à {{ mission.assigned_to.username }}
+                            {% else %}
+                                Non assigné
+                            {% endif %}
+                        </p>
+                        <div class="flex items-center mt-2">
+                            <span class="badge-{{ mission.status|lower }}">{{ mission.get_status_display }}</span>
+                            <span class="text-xs text-gray-500 ml-2">{{ mission.created_at|date:"d/m/Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-clipboard-list text-4xl mb-4"></i>
+                    <p>Aucune mission en cours</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques détaillées -->
+    <div class="mt-8">
+        <h2 class="section-title">
+            <i class="fas fa-chart-pie"></i>Statistiques Détaillées
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="chart-container">
+                <h4 class="font-semibold text-gray-900 mb-4">Performance par Zone</h4>
+                <div class="space-y-3">
+                    {% for zone in zone_stats %}
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full mr-3" style="background-color: {{ zone.color }};"></div>
+                            <span class="text-sm font-medium">{{ zone.name }}</span>
+                        </div>
+                        <span class="text-sm text-gray-600">{{ zone.collectes }} collectes</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h4 class="font-semibold text-gray-900 mb-4">Types de Déchets</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium">Mixte</span>
+                        <span class="text-sm text-gray-600">{{ stats.mixed_waste|floatformat:0 }} kg</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium">Plastique</span>
+                        <span class="text-sm text-gray-600">{{ stats.plastic_waste|floatformat:0 }} kg</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium">Organique</span>
+                        <span class="text-sm text-gray-600">{{ stats.organic_waste|floatformat:0 }} kg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h4 class="font-semibold text-gray-900 mb-4">Efficacité du Système</h4>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-green-600 mb-2">{{ stats.efficiency|floatformat:1 }}%</div>
+                    <p class="text-sm text-gray-600">Taux de réussite des missions</p>
+                    <div class="mt-4">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: {{ stats.efficiency }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.total_collectes }}</h4>
+                        <p class="card-text">Collectes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-recycle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.total_weight|floatformat:0 }} kg</h4>
+                        <p class="card-text">Déchets collectés</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-weight-hanging fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.active_vehicles }}</h4>
+                        <p class="card-text">Véhicules actifs</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-truck fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.pending_missions }}</h4>
+                        <p class="card-text">Missions en attente</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.open_anomalies }}</h4>
+                        <p class="card-text">Anomalies ouvertes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2">
+        <div class="card bg-secondary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ stats.communes_count }}</h4>
+                        <p class="card-text">Communes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-city fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Missions récentes -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>Missions récentes
+                </h5>
+                <a href="{% url 'mygeo:missions' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="card-body">
+                {% if recent_missions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Assigné à</th>
+                                    <th>Véhicule</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mission in recent_missions %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ mission.title }}</strong>
+                                        {% if mission.description %}
+                                            <br><small class="text-muted">{{ mission.description|truncatechars:50 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.assigned_to %}
+                                            <span class="badge bg-info">{{ mission.assigned_to.username }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Non assigné</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.vehicle %}
+                                            <span class="badge bg-secondary">{{ mission.vehicle.identifier }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.status == 'ASSIGNED' %}
+                                            <span class="badge bg-warning">{{ mission.get_status_display }}</span>
+                                        {% elif mission.status == 'IN_PROGRESS' %}
+                                            <span class="badge bg-primary">{{ mission.get_status_display }}</span>
+                                        {% elif mission.status == 'DONE' %}
+                                            <span class="badge bg-success">{{ mission.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ mission.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ mission.created_at|date:"d/m/Y H:i" }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>Aucune mission récente</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Anomalies récentes -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Anomalies récentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_anomalies %}
+                    {% for anomalie in recent_anomalies %}
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="flex-shrink-0">
+                            {% if anomalie.type == 'DECHARGE_ILLICITE' %}
+                                <i class="fas fa-trash-alt text-danger"></i>
+                            {% elif anomalie.type == 'BLOCAGE_ROUTE' %}
+                                <i class="fas fa-road text-warning"></i>
+                            {% elif anomalie.type == 'ZONE_RISQUE' %}
+                                <i class="fas fa-exclamation-triangle text-danger"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle text-info"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">{{ anomalie.get_type_display }}</h6>
+                            <p class="mb-1 small">{{ anomalie.description|truncatechars:80 }}</p>
+                            <small class="text-muted">
+                                Par {{ anomalie.reported_by.username }} - {{ anomalie.reported_at|date:"d/m/Y H:i" }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                        <p>Aucune anomalie récente</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Actions rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="{% url 'mygeo:map' %}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-map me-2"></i>Voir la carte
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'mygeo:missions' %}" class="btn btn-outline-success w-100 mb-2">
+                            <i class="fas fa-plus me-2"></i>Nouvelle mission
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-warning w-100 mb-2" data-bs-toggle="modal" data-bs-target="#reportAnomalyModal">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Signaler anomalie
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/admin/" class="btn btn-outline-secondary w-100 mb-2">
+                            <i class="fas fa-cog me-2"></i>Administration
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour signaler une anomalie -->
+<div class="modal fade" id="reportAnomalyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Signaler une anomalie</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="anomalyForm">
+                    <div class="mb-3">
+                        <label for="anomalyType" class="form-label">Type d'anomalie</label>
+                        <select class="form-select" id="anomalyType" required>
+                            <option value="">Sélectionner...</option>
+                            <option value="DECHARGE_ILLICITE">Décharge illégale</option>
+                            <option value="BLOCAGE_ROUTE">Blocage de route</option>
+                            <option value="ZONE_RISQUE">Zone à risque</option>
+                            <option value="AUTRE">Autre</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="anomalyDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="anomalyDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="anomalyPhoto" class="form-label">Photo (optionnel)</label>
+                        <input type="file" class="form-control" id="anomalyPhoto" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-warning" onclick="reportAnomaly()">Signaler</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function reportAnomaly() {
+    // Géolocalisation automatique
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const formData = new FormData();
+            formData.append('type', document.getElementById('anomalyType').value);
+            formData.append('description', document.getElementById('anomalyDescription').value);
+            formData.append('latitude', position.coords.latitude);
+            formData.append('longitude', position.coords.longitude);
+            formData.append('user_id', {{ user.id }});
+            
+            const photo = document.getElementById('anomalyPhoto').files[0];
+            if (photo) {
+                formData.append('photo', photo);
+            }
+            
+            fetch('/api/anomaly/report/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Anomalie signalée avec succès !');
+                    location.reload();
+                } else {
+                    alert('Erreur lors du signalement');
+                }
+            });
+        });
+    } else {
+        alert('Géolocalisation non supportée par votre navigateur');
+    }
+}
+</script>
+{% endblock %}

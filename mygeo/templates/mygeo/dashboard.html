@@ -1,0 +1,750 @@
+{% extends 'mygeo/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - GeoPortail{% endblock %}
+
+{% block extra_css %}
+<!-- Google Fonts - Inter pour une typographie moderne -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+    /* Styles pour la sidebar avec couleurs primaires */
+    .sidebar {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .sidebar-nav .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        border-left-color: #e8f5f0 !important;
+        transform: translateX(5px);
+    }
+    
+    .sidebar-nav .nav-item.active .nav-link {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: white !important;
+        border-left-color: #e8f5f0 !important;
+        font-weight: 600;
+    }
+    
+    .sidebar-nav .nav-item.active .nav-link i {
+        color: #e8f5f0 !important;
+    }
+    
+    .sidebar-nav .nav-link:hover i {
+        color: #e8f5f0 !important;
+    }
+    
+    /* Animation pour les liens de navigation */
+    .sidebar-nav .nav-link {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .sidebar-nav .nav-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transition: left 0.5s;
+    }
+    
+    .sidebar-nav .nav-link:hover::before {
+        left: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Layout with Sidebar -->
+<div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" style="background: linear-gradient(180deg, #46c28a 0%, #3aa876 100%); box-shadow: 2px 0 10px rgba(70, 194, 138, 0.3);">
+        <div class="sidebar-header" style="padding: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <div class="logo" style="display: flex; align-items: center; color: white;">
+                <i class="fas fa-map-marked-alt" style="font-size: 1.8rem; color: #e8f5f0; margin-right: 0.75rem;"></i>
+                <span style="font-size: 1.4rem; font-weight: 700; color: white;">GeoPortail</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav" style="padding: 1rem 0;">
+            <ul class="nav-list" style="list-style: none; padding: 0; margin: 0;">
+                <li class="nav-item active" style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'mygeo:dashboard' %}" class="nav-link" style="display: flex; align-items: center; padding: 1rem 1.5rem; color: white; text-decoration: none; transition: all 0.3s ease; background-color: rgba(255, 255, 255, 0.15); border-left: 4px solid #e8f5f0; font-weight: 600;">
+                        <i class="fas fa-tachometer-alt" style="margin-right: 0.75rem; color: #e8f5f0; width: 20px; text-align: center;"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item" style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'mygeo:map' %}" class="nav-link" style="display: flex; align-items: center; padding: 1rem 1.5rem; color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: all 0.3s ease; border-left: 4px solid transparent;">
+                        <i class="fas fa-map" style="margin-right: 0.75rem; color: rgba(255, 255, 255, 0.8); width: 20px; text-align: center;"></i>
+                        <span>Carte Interactive</span>
+                    </a>
+                </li>
+                <li class="nav-item" style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'mygeo:missions' %}" class="nav-link" style="display: flex; align-items: center; padding: 1rem 1.5rem; color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: all 0.3s ease; border-left: 4px solid transparent;">
+                        <i class="fas fa-tasks" style="margin-right: 0.75rem; color: rgba(255, 255, 255, 0.8); width: 20px; text-align: center;"></i>
+                        <span>Missions</span>
+                    </a>
+                </li>
+                <li class="nav-item" style="margin-bottom: 0.5rem;">
+                    <a href="#" class="nav-link" style="display: flex; align-items: center; padding: 1rem 1.5rem; color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: all 0.3s ease; border-left: 4px solid transparent;">
+                        <i class="fas fa-chart-bar" style="margin-right: 0.75rem; color: rgba(255, 255, 255, 0.8); width: 20px; text-align: center;"></i>
+                        <span>Rapports</span>
+                    </a>
+                </li>
+                <li class="nav-item" style="margin-bottom: 0.5rem;">
+                    <a href="#" class="nav-link" style="display: flex; align-items: center; padding: 1rem 1.5rem; color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: all 0.3s ease; border-left: 4px solid transparent;">
+                        <i class="fas fa-cog" style="margin-right: 0.75rem; color: rgba(255, 255, 255, 0.8); width: 20px; text-align: center;"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-footer" style="padding: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: auto;">
+            <div class="user-info" style="display: flex; align-items: center;">
+                <div class="user-avatar" style="width: 40px; height: 40px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem;">
+                    <i class="fas fa-user" style="color: white; font-size: 1.1rem;"></i>
+                </div>
+                <div class="user-details" style="flex: 1;">
+                    <div class="user-name" style="color: white; font-weight: 600; font-size: 0.9rem; display: block;">{{ user.username }}</div>
+                    <div class="user-role" style="color: rgba(255, 255, 255, 0.7); font-size: 0.8rem; display: block;">{{ user.role|default:"Utilisateur" }}</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="content-header">
+            <div class="header-left">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Vue d'ensemble du système d'assainissement urbain</p>
+            </div>
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-download"></i>
+                        Exporter
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Nouveau
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-recycle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number">{{ stats.total_collectes }}</h3>
+                        <p class="stat-label">Collectes</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-weight-hanging"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number">{{ stats.total_weight|floatformat:0 }} kg</h3>
+                        <p class="stat-label">Déchets collectés</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number">{{ stats.active_vehicles }}</h3>
+                        <p class="stat-label">Véhicules actifs</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number">{{ stats.pending_missions }}</h3>
+                        <p class="stat-label">Missions en attente</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number">{{ stats.open_anomalies }}</h3>
+                        <p class="stat-label">Anomalies ouvertes</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number">{{ stats.communes_count }}</h3>
+                        <p class="stat-label">Communes</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <h3 class="section-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Analyses et Statistiques
+                </h3>
+                <div class="charts-grid">
+                    <!-- Graphique en camembert - Types de déchets -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4 class="chart-title">Types de déchets collectés</h4>
+                            <div class="chart-actions">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="wasteTypeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Graphique en secteurs - Statut des missions -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4 class="chart-title">Statut des missions</h4>
+                            <div class="chart-actions">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="missionStatusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Histogramme - Collectes par mois -->
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h4 class="chart-title">Évolution des collectes mensuelles</h4>
+                            <div class="chart-actions">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monthlyCollectionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="content-grid">
+                <!-- Recent Missions -->
+                <div class="content-card large">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-tasks"></i>
+                            Missions récentes
+                        </h3>
+                        <a href="{% url 'mygeo:missions' %}" class="card-action">Voir tout</a>
+                    </div>
+                    <div class="card-content">
+                        {% if recent_missions %}
+                            <div class="table-container">
+                                <table class="modern-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Titre</th>
+                                            <th>Assigné à</th>
+                                            <th>Véhicule</th>
+                                            <th>Statut</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for mission in recent_missions %}
+                                        <tr>
+                                            <td>
+                                                <div class="mission-info">
+                                                    <strong>{{ mission.title }}</strong>
+                                                    {% if mission.description %}
+                                                        <span class="mission-desc">{{ mission.description|truncatechars:50 }}</span>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {% if mission.assigned_to %}
+                                                    <span class="badge badge-info">{{ mission.assigned_to.username }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">Non assigné</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if mission.vehicle %}
+                                                    <span class="badge badge-secondary">{{ mission.vehicle.identifier }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if mission.status == 'ASSIGNED' %}
+                                                    <span class="badge badge-warning">{{ mission.get_status_display }}</span>
+                                                {% elif mission.status == 'IN_PROGRESS' %}
+                                                    <span class="badge badge-primary">{{ mission.get_status_display }}</span>
+                                                {% elif mission.status == 'DONE' %}
+                                                    <span class="badge badge-success">{{ mission.get_status_display }}</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger">{{ mission.get_status_display }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="date-text">{{ mission.created_at|date:"d/m/Y H:i" }}</span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>Aucune mission récente</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Recent Anomalies -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Anomalies récentes
+                        </h3>
+                    </div>
+                    <div class="card-content">
+                        {% if recent_anomalies %}
+                            <div class="anomalies-list">
+                                {% for anomalie in recent_anomalies %}
+                                <div class="anomaly-item">
+                                    <div class="anomaly-icon">
+                                        {% if anomalie.type == 'DECHARGE_ILLICITE' %}
+                                            <i class="fas fa-trash-alt"></i>
+                                        {% elif anomalie.type == 'BLOCAGE_ROUTE' %}
+                                            <i class="fas fa-road"></i>
+                                        {% elif anomalie.type == 'ZONE_RISQUE' %}
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        {% else %}
+                                            <i class="fas fa-info-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="anomaly-content">
+                                        <h4 class="anomaly-title">{{ anomalie.get_type_display }}</h4>
+                                        <p class="anomaly-desc">{{ anomalie.description|truncatechars:80 }}</p>
+                                        <span class="anomaly-meta">
+                                            Par {{ anomalie.reported_by.username }} - {{ anomalie.reported_at|date:"d/m/Y H:i" }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-check-circle"></i>
+                                <p>Aucune anomalie récente</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3 class="section-title">Actions rapides</h3>
+                <div class="actions-grid">
+                    <a href="{% url 'mygeo:map' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-map"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Voir la carte</h4>
+                            <p>Accéder à la carte interactive</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{% url 'mygeo:missions' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Nouvelle mission</h4>
+                            <p>Créer une nouvelle mission</p>
+                        </div>
+                    </a>
+                    
+                    <button class="action-card" data-bs-toggle="modal" data-bs-target="#reportAnomalyModal">
+                        <div class="action-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Signaler anomalie</h4>
+                            <p>Rapporter un problème</p>
+                        </div>
+                    </button>
+                    
+                    <a href="/admin/" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Administration</h4>
+                            <p>Gérer le système</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal pour signaler une anomalie -->
+<div class="modal fade" id="reportAnomalyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Signaler une anomalie</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="anomalyForm">
+                    <div class="form-group">
+                        <label for="anomalyType" class="form-label">Type d'anomalie</label>
+                        <select class="form-control" id="anomalyType" required>
+                            <option value="">Sélectionner...</option>
+                            <option value="DECHARGE_ILLICITE">Décharge illégale</option>
+                            <option value="BLOCAGE_ROUTE">Blocage de route</option>
+                            <option value="ZONE_RISQUE">Zone à risque</option>
+                            <option value="AUTRE">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="anomalyDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="anomalyDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="anomalyPhoto" class="form-label">Photo (optionnel)</label>
+                        <input type="file" class="form-control" id="anomalyPhoto" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" onclick="reportAnomaly()">Signaler</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+function reportAnomaly() {
+    // Géolocalisation automatique
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const formData = new FormData();
+            formData.append('type', document.getElementById('anomalyType').value);
+            formData.append('description', document.getElementById('anomalyDescription').value);
+            formData.append('latitude', position.coords.latitude);
+            formData.append('longitude', position.coords.longitude);
+            formData.append('user_id', {{ user.id }});
+            
+            const photo = document.getElementById('anomalyPhoto').files[0];
+            if (photo) {
+                formData.append('photo', photo);
+            }
+            
+            fetch('/api/anomaly/report/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Anomalie signalée avec succès !');
+                    location.reload();
+                } else {
+                    alert('Erreur lors du signalement');
+                }
+            });
+        });
+    } else {
+        alert('Géolocalisation non supportée par votre navigateur');
+    }
+}
+
+// Initialisation des graphiques
+document.addEventListener('DOMContentLoaded', function() {
+    // Données pour les graphiques depuis Django
+    const chartData = {
+        // Graphique en camembert - Types de déchets collectés
+        wasteTypes: {
+            labels: {{ chart_data.waste_types.labels|safe }},
+            data: {{ chart_data.waste_types.data|safe }},
+            colors: {{ chart_data.waste_types.colors|safe }}
+        },
+        
+        // Graphique en secteurs - Statut des missions
+        missionStatus: {
+            labels: {{ chart_data.mission_status.labels|safe }},
+            data: {{ chart_data.mission_status.data|safe }},
+            colors: {{ chart_data.mission_status.colors|safe }}
+        },
+        
+        // Histogramme - Collectes par mois
+        monthlyCollections: {
+            labels: {{ chart_data.monthly_collections.labels|safe }},
+            data: {{ chart_data.monthly_collections.data|safe }}
+        }
+    };
+
+    // Graphique en camembert - Types de déchets (Design moderne)
+    const wasteTypeCtx = document.getElementById('wasteTypeChart').getContext('2d');
+    new Chart(wasteTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: chartData.wasteTypes.labels,
+            datasets: [{
+                data: chartData.wasteTypes.data,
+                backgroundColor: [
+                    '#1e40af', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'
+                ],
+                borderWidth: 3,
+                borderColor: '#ffffff',
+                hoverBorderWidth: 4,
+                hoverBorderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        font: {
+                            family: 'Inter, sans-serif',
+                            size: 12,
+                            weight: '600'
+                        },
+                        color: '#334155'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 64, 175, 0.95)',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff',
+                    borderColor: '#1e40af',
+                    borderWidth: 1,
+                    cornerRadius: 12,
+                    displayColors: true,
+                    titleFont: {
+                        family: 'Inter, sans-serif',
+                        size: 14,
+                        weight: '600'
+                    },
+                    bodyFont: {
+                        family: 'Inter, sans-serif',
+                        size: 13
+                    }
+                }
+            },
+            animation: {
+                animateRotate: true,
+                animateScale: true,
+                duration: 2000,
+                easing: 'easeInOutQuart'
+            }
+        }
+    });
+
+    // Graphique en secteurs - Statut des missions (Design moderne)
+    const missionStatusCtx = document.getElementById('missionStatusChart').getContext('2d');
+    new Chart(missionStatusCtx, {
+        type: 'pie',
+        data: {
+            labels: chartData.missionStatus.labels,
+            datasets: [{
+                data: chartData.missionStatus.data,
+                backgroundColor: [
+                    '#059669', '#3b82f6', '#f59e0b', '#ef4444'
+                ],
+                borderWidth: 3,
+                borderColor: '#ffffff',
+                hoverBorderWidth: 4,
+                hoverBorderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        font: {
+                            family: 'Inter, sans-serif',
+                            size: 12,
+                            weight: '600'
+                        },
+                        color: '#334155'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 64, 175, 0.95)',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff',
+                    borderColor: '#1e40af',
+                    borderWidth: 1,
+                    cornerRadius: 12,
+                    displayColors: true,
+                    titleFont: {
+                        family: 'Inter, sans-serif',
+                        size: 14,
+                        weight: '600'
+                    },
+                    bodyFont: {
+                        family: 'Inter, sans-serif',
+                        size: 13
+                    }
+                }
+            },
+            animation: {
+                animateRotate: true,
+                animateScale: true,
+                duration: 2000,
+                easing: 'easeInOutQuart'
+            }
+        }
+    });
+
+    // Histogramme - Collectes par mois (Design moderne)
+    const monthlyCollectionsCtx = document.getElementById('monthlyCollectionsChart').getContext('2d');
+    new Chart(monthlyCollectionsCtx, {
+        type: 'bar',
+        data: {
+            labels: chartData.monthlyCollections.labels,
+            datasets: [{
+                label: 'Nombre de collectes',
+                data: chartData.monthlyCollections.data,
+                backgroundColor: 'rgba(30, 64, 175, 0.8)',
+                borderColor: '#1e40af',
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+                hoverBackgroundColor: 'rgba(30, 64, 175, 0.9)',
+                hoverBorderColor: '#1e3a8a',
+                hoverBorderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 64, 175, 0.95)',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff',
+                    borderColor: '#1e40af',
+                    borderWidth: 1,
+                    cornerRadius: 12,
+                    titleFont: {
+                        family: 'Inter, sans-serif',
+                        size: 14,
+                        weight: '600'
+                    },
+                    bodyFont: {
+                        family: 'Inter, sans-serif',
+                        size: 13
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(148, 163, 184, 0.2)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: {
+                            family: 'Inter, sans-serif',
+                            size: 12,
+                            weight: '500'
+                        },
+                        color: '#64748b'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: 'Inter, sans-serif',
+                            size: 12,
+                            weight: '500'
+                        },
+                        color: '#64748b'
+                    }
+                }
+            },
+            animation: {
+                duration: 2000,
+                easing: 'easeInOutQuart'
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

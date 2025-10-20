@@ -1,0 +1,812 @@
+{% extends 'mygeo/base.html' %}
+{% load static %}
+
+{% block title %}Suivi Véhicule - GeoPortail{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =======================
+       STYLES SUIVI VÉHICULE
+       Couleurs primaires: #46c28a
+       ======================= */
+    
+    .tracking-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #e8f5f0 0%, #f0f8f4 100%);
+    }
+    
+    .tracking-header {
+        background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%);
+        color: white;
+        padding: 2rem 0;
+        box-shadow: 0 4px 20px rgba(70, 194, 138, 0.3);
+    }
+    
+    .tracking-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(70, 194, 138, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .tracking-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(70, 194, 138, 0.15);
+    }
+    
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+    
+    .status-online { background-color: #28a745; }
+    .status-offline { background-color: #dc3545; }
+    .status-moving { background-color: #46c28a; }
+    .status-stopped { background-color: #ffc107; }
+    
+    .btn-tracking {
+        background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%);
+        border: none;
+        color: white;
+        font-weight: 500;
+        padding: 12px 24px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-tracking:hover {
+        background: linear-gradient(135deg, #3aa876 0%, #2e8b5f 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(70, 194, 138, 0.3);
+    }
+    
+    .btn-tracking:disabled {
+        background: #6c757d;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #46c28a;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .connection-status {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .connection-online {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .connection-offline {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .location-permission {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border: 2px solid rgba(255, 193, 7, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .location-permission h5 {
+        color: #856404;
+        font-weight: 600;
+    }
+    
+    .location-permission p {
+        color: #856404;
+        margin-bottom: 1rem;
+    }
+    
+    .btn-location {
+        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        border: none;
+        color: #212529;
+        font-weight: 600;
+    }
+    
+    .btn-location:hover {
+        background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
+        color: #212529;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tracking-container">
+    <!-- En-tête -->
+    <div class="tracking-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-3" style="color: white; font-weight: 700; font-size: 2.5rem;">
+                        <i class="fas fa-satellite-dish me-3" style="color: #e8f5f0;"></i>Suivi Véhicule
+                    </h1>
+                    <p class="mb-0" style="color: #e8f5f0; font-size: 1.1rem; font-weight: 400;">
+                        Géolocalisation et suivi en temps réel de votre véhicule
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex flex-column align-items-end">
+                        <div class="mb-2">
+                            <span class="badge" style="background: rgba(255, 255, 255, 0.2); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">
+                                <i class="fas fa-map-marker-alt me-2"></i>GPS Actif
+                            </span>
+                        </div>
+                        <div>
+                            <span class="badge" style="background: rgba(255, 255, 255, 0.2); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">
+                                <i class="fas fa-clock me-2"></i>Temps Réel
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statut de connexion -->
+    <div id="connectionStatus" class="connection-status connection-offline">
+        <i class="fas fa-wifi"></i> Connexion...
+    </div>
+
+    <div class="container mt-4">
+        <!-- Permission de géolocalisation -->
+        <div id="locationPermission" class="location-permission" style="display: none;">
+            <h5><i class="fas fa-map-marker-alt me-2"></i>Autorisation de géolocalisation requise</h5>
+            <p>Pour activer le suivi en temps réel, veuillez autoriser l'accès à votre position GPS.</p>
+            <button class="btn btn-location" onclick="requestLocationPermission()">
+                <i class="fas fa-location-arrow me-2"></i>Autoriser la géolocalisation
+            </button>
+        </div>
+
+        <!-- Assignation de véhicule -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card tracking-card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%); color: white; border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0" style="color: white; font-weight: 600;">
+                            <i class="fas fa-user-plus me-2"></i>Assignation de véhicule
+                        </h5>
+                    </div>
+                    <div class="card-body" style="padding: 1.5rem;">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="vehicleSelect" class="form-label" style="color: #46c28a; font-weight: 600;">
+                                        <i class="fas fa-truck me-2"></i>Sélectionner un véhicule
+                                    </label>
+                                    <select class="form-select" id="vehicleSelect" style="border: 2px solid #e8f5f0; border-radius: 8px;">
+                                        <option value="">-- Choisir un véhicule --</option>
+                                        {% for vehicle in vehicles %}
+                                        <option value="{{ vehicle.id }}" data-identifier="{{ vehicle.identifier }}" data-type="{{ vehicle.vehicle_type }}" data-company="{{ vehicle.company }}" {% if user_vehicle and user_vehicle.id == vehicle.id %}selected{% endif %}>
+                                            {{ vehicle.identifier }} - {{ vehicle.get_vehicle_type_display }} ({{ vehicle.company|default:"Non spécifiée" }}){% if vehicle.driver %} - Assigné à {{ vehicle.driver.username }}{% endif %}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-tracking" onclick="assignVehicle()">
+                                        <i class="fas fa-check me-2"></i>Assigner le véhicule
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="unassignVehicle()">
+                                        <i class="fas fa-times me-2"></i>Désassigner
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <div class="p-3" style="background: linear-gradient(135deg, #e8f5f0 0%, #f0f8f4 100%); border-radius: 12px; border: 2px solid rgba(70, 194, 138, 0.1);">
+                                        <h6 style="color: #46c28a; font-weight: 600; margin-bottom: 0.5rem;">Véhicule actuel</h6>
+                                        <p id="currentVehicle" style="color: #6c757d; margin-bottom: 0;">
+                                            {% if user_vehicle %}
+                                                {{ user_vehicle.identifier }}
+                                            {% else %}
+                                                Aucun véhicule assigné
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations du véhicule -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card tracking-card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%); color: white; border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0" style="color: white; font-weight: 600;">
+                            <i class="fas fa-truck me-2"></i>Informations du véhicule
+                        </h5>
+                    </div>
+                    <div class="card-body" style="padding: 1.5rem;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 style="color: #46c28a; font-weight: 600;">Véhicule assigné</h6>
+                                <p id="vehicleInfo" style="color: #6c757d;">
+                                    {% if user_vehicle %}
+                                        <strong>{{ user_vehicle.identifier }}</strong><br>
+                                        <small>Type: {{ user_vehicle.get_vehicle_type_display }} | Entreprise: {{ user_vehicle.company|default:"Non spécifiée" }}</small>
+                                    {% else %}
+                                        Aucun véhicule assigné
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 style="color: #46c28a; font-weight: 600;">Statut de suivi</h6>
+                                <p id="trackingStatus">
+                                    <span class="status-indicator status-offline"></span>
+                                    <span style="color: #6c757d;">Hors ligne</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contrôles de suivi -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card tracking-card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%); color: white; border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0" style="color: white; font-weight: 600;">
+                            <i class="fas fa-play-circle me-2"></i>Contrôles de suivi
+                        </h5>
+                    </div>
+                    <div class="card-body" style="padding: 1.5rem; text-center;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button id="startTrackingBtn" class="btn btn-tracking w-100 mb-3" onclick="startTracking()">
+                                    <i class="fas fa-play me-2"></i>Démarrer le suivi
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button id="stopTrackingBtn" class="btn btn-danger w-100 mb-3" onclick="stopTracking()" disabled>
+                                    <i class="fas fa-stop me-2"></i>Arrêter le suivi
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-primary w-100 mb-3" onclick="centerOnVehicle()">
+                                    <i class="fas fa-crosshairs me-2"></i>Centrer sur véhicule
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques en temps réel -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="currentSpeed">0</div>
+                    <div class="stats-label">km/h</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="distanceTraveled">0</div>
+                    <div class="stats-label">km parcourus</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="trackingTime">00:00</div>
+                    <div class="stats-label">temps de suivi</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="batteryLevel">--</div>
+                    <div class="stats-label">batterie</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte de suivi -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card tracking-card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%); color: white; border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0" style="color: white; font-weight: 600;">
+                            <i class="fas fa-map me-2"></i>Carte de suivi en temps réel
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="trackingMap" style="height: 500px; border-radius: 0 0 12px 12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Variables globales
+let trackingMap;
+let vehicleMarker;
+let trackingPolyline;
+let isTracking = false;
+let trackingStartTime;
+let lastPosition = null;
+let totalDistance = 0;
+let trackingInterval;
+let positionHistory = [];
+
+// Initialisation de la page
+// Variables globales pour l'assignation
+let assignedVehicle = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTracking();
+    checkLocationPermission();
+    loadAssignedVehicle();
+});
+
+// Initialisation du système de suivi
+function initializeTracking() {
+    // Initialiser la carte
+    trackingMap = L.map('trackingMap').setView([-4.4419, 15.2663], 13);
+    
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(trackingMap);
+    
+    // Créer le marqueur du véhicule
+    vehicleMarker = L.marker([-4.4419, 15.2663], {
+        icon: L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div class="marker-icon vehicle-marker" style="border-color: #46c28a; color: #46c28a; animation: pulse 2s infinite;"><i class="fas fa-truck"></i></div>`,
+            iconSize: [40, 40],
+            iconAnchor: [20, 40]
+        })
+    }).addTo(trackingMap);
+    
+    // Créer la polyligne pour le trajet
+    trackingPolyline = L.polyline([], {
+        color: '#46c28a',
+        weight: 4,
+        opacity: 0.7
+    }).addTo(trackingMap);
+    
+    // Vérifier les permissions de géolocalisation
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                updateVehiclePosition(position.coords.latitude, position.coords.longitude);
+                hideLocationPermission();
+            },
+            function(error) {
+                showLocationPermission();
+            }
+        );
+    } else {
+        showLocationPermission();
+    }
+}
+
+// Vérifier les permissions de géolocalisation
+function checkLocationPermission() {
+    if (navigator.permissions) {
+        navigator.permissions.query({name: 'geolocation'}).then(function(result) {
+            if (result.state === 'granted') {
+                hideLocationPermission();
+            } else if (result.state === 'prompt') {
+                showLocationPermission();
+            }
+        });
+    }
+}
+
+// Afficher la demande de permission
+function showLocationPermission() {
+    document.getElementById('locationPermission').style.display = 'block';
+}
+
+// Masquer la demande de permission
+function hideLocationPermission() {
+    document.getElementById('locationPermission').style.display = 'none';
+}
+
+// Demander la permission de géolocalisation
+function requestLocationPermission() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                updateVehiclePosition(position.coords.latitude, position.coords.longitude);
+                hideLocationPermission();
+            },
+            function(error) {
+                alert('Impossible d\'obtenir votre position. Veuillez autoriser la géolocalisation.');
+            }
+        );
+    }
+}
+
+// Démarrer le suivi
+function startTracking() {
+    if (!navigator.geolocation) {
+        alert('La géolocalisation n\'est pas supportée par votre navigateur.');
+        return;
+    }
+    
+    isTracking = true;
+    trackingStartTime = new Date();
+    totalDistance = 0;
+    positionHistory = [];
+    
+    // Mettre à jour l'interface
+    document.getElementById('startTrackingBtn').disabled = true;
+    document.getElementById('stopTrackingBtn').disabled = false;
+    updateTrackingStatus('MOVING', 'En mouvement');
+    
+    // Démarrer la géolocalisation continue
+    trackingInterval = setInterval(function() {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                updateVehiclePosition(position.coords.latitude, position.coords.longitude, position.coords.speed);
+            },
+            function(error) {
+                console.error('Erreur de géolocalisation:', error);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 5000
+            }
+        );
+    }, 5000); // Mise à jour toutes les 5 secondes
+    
+    // Démarrer le timer
+    startTrackingTimer();
+    
+    // Simuler l'envoi au serveur (à remplacer par WebSocket)
+    console.log('Suivi démarré');
+}
+
+// Arrêter le suivi
+function stopTracking() {
+    isTracking = false;
+    
+    // Arrêter la géolocalisation
+    if (trackingInterval) {
+        clearInterval(trackingInterval);
+    }
+    
+    // Mettre à jour l'interface
+    document.getElementById('startTrackingBtn').disabled = false;
+    document.getElementById('stopTrackingBtn').disabled = true;
+    updateTrackingStatus('STOPPED', 'Arrêté');
+    
+    // Arrêter le timer
+    stopTrackingTimer();
+    
+    console.log('Suivi arrêté');
+}
+
+// Mettre à jour la position du véhicule
+function updateVehiclePosition(lat, lng, speed = 0) {
+    // Mettre à jour le marqueur
+    vehicleMarker.setLatLng([lat, lng]);
+    
+    // Ajouter à l'historique
+    positionHistory.push([lat, lng]);
+    
+    // Mettre à jour la polyligne
+    trackingPolyline.setLatLngs(positionHistory);
+    
+    // Calculer la distance
+    if (lastPosition) {
+        const distance = calculateDistance(lastPosition.lat, lastPosition.lng, lat, lng);
+        totalDistance += distance;
+        document.getElementById('distanceTraveled').textContent = totalDistance.toFixed(2);
+    }
+    
+    // Mettre à jour les statistiques
+    document.getElementById('currentSpeed').textContent = Math.round(speed * 3.6) || 0; // Conversion m/s vers km/h
+    
+    // Mettre à jour la position précédente
+    lastPosition = { lat, lng };
+    
+    // Centrer la carte sur la position actuelle
+    trackingMap.setView([lat, lng], trackingMap.getZoom());
+}
+
+// Centrer sur le véhicule
+function centerOnVehicle() {
+    if (lastPosition) {
+        trackingMap.setView([lastPosition.lat, lastPosition.lng], 15);
+    }
+}
+
+// Mettre à jour le statut de suivi
+function updateTrackingStatus(status, text) {
+    const statusElement = document.getElementById('trackingStatus');
+    const indicator = statusElement.querySelector('.status-indicator');
+    const textElement = statusElement.querySelector('span:last-child');
+    
+    // Supprimer les classes de statut existantes
+    indicator.className = 'status-indicator';
+    
+    // Ajouter la nouvelle classe de statut
+    switch(status) {
+        case 'ONLINE':
+        case 'MOVING':
+            indicator.classList.add('status-moving');
+            break;
+        case 'STOPPED':
+            indicator.classList.add('status-stopped');
+            break;
+        case 'OFFLINE':
+            indicator.classList.add('status-offline');
+            break;
+    }
+    
+    textElement.textContent = text;
+}
+
+// Calculer la distance entre deux points
+function calculateDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371; // Rayon de la Terre en km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+// Timer de suivi
+let trackingTimer;
+
+function startTrackingTimer() {
+    trackingTimer = setInterval(function() {
+        const now = new Date();
+        const elapsed = now - trackingStartTime;
+        const minutes = Math.floor(elapsed / 60000);
+        const seconds = Math.floor((elapsed % 60000) / 1000);
+        document.getElementById('trackingTime').textContent = 
+            String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+    }, 1000);
+}
+
+function stopTrackingTimer() {
+    if (trackingTimer) {
+        clearInterval(trackingTimer);
+    }
+}
+
+// =======================
+// FONCTIONS D'ASSIGNATION DE VÉHICULE
+// =======================
+
+// Charger le véhicule assigné
+function loadAssignedVehicle() {
+    // Le véhicule assigné est déjà sélectionné dans le template Django
+    const select = document.getElementById('vehicleSelect');
+    const selectedOption = select.options[select.selectedIndex];
+    
+    if (selectedOption.value) {
+        // Mettre à jour les informations du véhicule assigné
+        assignedVehicle = {
+            id: selectedOption.value,
+            identifier: selectedOption.dataset.identifier,
+            type: selectedOption.dataset.type,
+            company: selectedOption.dataset.company
+        };
+        
+        // Sauvegarder dans localStorage pour la persistance
+        localStorage.setItem('assignedVehicleId', selectedOption.value);
+        localStorage.setItem('assignedVehicleData', JSON.stringify(assignedVehicle));
+    }
+}
+
+// Assigner un véhicule
+function assignVehicle() {
+    const select = document.getElementById('vehicleSelect');
+    const selectedOption = select.options[select.selectedIndex];
+    
+    if (!selectedOption.value) {
+        alert('Veuillez sélectionner un véhicule');
+        return;
+    }
+    
+    const vehicleId = selectedOption.value;
+    const vehicleData = {
+        id: vehicleId,
+        identifier: selectedOption.dataset.identifier,
+        type: selectedOption.dataset.type,
+        company: selectedOption.dataset.company
+    };
+    
+    // Sauvegarder l'assignation
+    localStorage.setItem('assignedVehicleId', vehicleId);
+    localStorage.setItem('assignedVehicleData', JSON.stringify(vehicleData));
+    
+    // Mettre à jour l'interface
+    assignedVehicle = vehicleData;
+    updateVehicleInfo(selectedOption);
+    
+    // Afficher un message de succès
+    showNotification('Véhicule assigné avec succès!', 'success');
+    
+    // Envoyer au serveur (simulation)
+    sendVehicleAssignment(vehicleId);
+}
+
+// Désassigner un véhicule
+function unassignVehicle() {
+    if (!assignedVehicle) {
+        alert('Aucun véhicule assigné');
+        return;
+    }
+    
+    if (confirm('Êtes-vous sûr de vouloir désassigner ce véhicule ?')) {
+        // Supprimer l'assignation
+        localStorage.removeItem('assignedVehicleId');
+        localStorage.removeItem('assignedVehicleData');
+        
+        // Réinitialiser l'interface
+        assignedVehicle = null;
+        document.getElementById('vehicleSelect').value = '';
+        document.getElementById('vehicleInfo').textContent = 'Aucun véhicule assigné';
+        document.getElementById('currentVehicle').textContent = 'Aucun véhicule assigné';
+        
+        // Afficher un message
+        showNotification('Véhicule désassigné', 'info');
+        
+        // Envoyer au serveur (simulation)
+        sendVehicleUnassignment();
+    }
+}
+
+// Mettre à jour les informations du véhicule
+function updateVehicleInfo(option) {
+    const vehicleInfo = document.getElementById('vehicleInfo');
+    const currentVehicle = document.getElementById('currentVehicle');
+    
+    const identifier = option.dataset.identifier;
+    const type = option.dataset.type;
+    const company = option.dataset.company;
+    
+    vehicleInfo.innerHTML = `
+        <strong>${identifier}</strong><br>
+        <small>Type: ${type} | Entreprise: ${company || 'Non spécifiée'}</small>
+    `;
+    
+    currentVehicle.textContent = identifier;
+}
+
+// Envoyer l'assignation au serveur
+function sendVehicleAssignment(vehicleId) {
+    fetch('/api/vehicle/assign/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            vehicle_id: vehicleId,
+            user_id: {{ user.id|default:"null" }}
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Assignation réussie:', data);
+        } else {
+            console.error('Erreur assignation:', data.error);
+            showNotification('Erreur lors de l\'assignation: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur réseau:', error);
+        showNotification('Erreur de connexion', 'error');
+    });
+}
+
+// Envoyer la désassignation au serveur
+function sendVehicleUnassignment() {
+    fetch('/api/vehicle/unassign/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            user_id: {{ user.id|default:"null" }}
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Désassignation réussie:', data);
+        } else {
+            console.error('Erreur désassignation:', data.error);
+            showNotification('Erreur lors de la désassignation: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur réseau:', error);
+        showNotification('Erreur de connexion', 'error');
+    });
+}
+
+// Afficher une notification
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show`;
+    notification.style.position = 'fixed';
+    notification.style.top = '20px';
+    notification.style.right = '20px';
+    notification.style.zIndex = '9999';
+    notification.style.minWidth = '300px';
+    
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+}
+
+// Styles CSS pour l'animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

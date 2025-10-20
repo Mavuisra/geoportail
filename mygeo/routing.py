@@ -1,0 +1,13 @@
+# -*- coding: utf-8 -*-
+from django.urls import re_path
+from . import consumers
+
+websocket_urlpatterns = [
+    re_path(r'ws/vehicle-tracking/$', consumers.VehicleTrackingConsumer.as_asgi()),
+]
+
+
+
+
+
+

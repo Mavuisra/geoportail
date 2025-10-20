@@ -1,0 +1,639 @@
+{% extends 'mygeo/base.html' %}
+{% load static %}
+
+{% block title %}Missions - GeoPortail{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =======================
+       STYLES DES MISSIONS
+       Couleurs primaires: #46c28a
+       ======================= */
+    
+    .mission-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(70, 194, 138, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .mission-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(70, 194, 138, 0.15);
+    }
+    
+    .mission-card .card-header {
+        background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        border: none;
+    }
+    
+    .mission-card .card-header h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .mission-card .card-header .badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%);
+        border: none;
+        color: white;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #3aa876 0%, #2e8b5f 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(70, 194, 138, 0.3);
+    }
+    
+    .btn-outline-primary {
+        color: #46c28a;
+        border-color: #46c28a;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: #46c28a;
+        border-color: #46c28a;
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #46c28a;
+        box-shadow: 0 0 0 0.2rem rgba(70, 194, 138, 0.25);
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(70, 194, 138, 0.05);
+    }
+    
+    .badge.bg-warning {
+        background-color: #ffc107 !important;
+        color: #000;
+    }
+    
+    .badge.bg-primary {
+        background-color: #46c28a !important;
+        color: white;
+    }
+    
+    .badge.bg-success {
+        background-color: #28a745 !important;
+        color: white;
+    }
+    
+    .badge.bg-danger {
+        background-color: #dc3545 !important;
+        color: white;
+    }
+    
+    .badge.bg-info {
+        background-color: #17a2b8 !important;
+        color: white;
+    }
+    
+    .badge.bg-secondary {
+        background-color: #6c757d !important;
+        color: white;
+    }
+    
+    .modal-header {
+        background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+    
+    .modal-header .btn-close {
+        filter: invert(1);
+    }
+    
+    .modal-content {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(70, 194, 138, 0.2);
+    }
+    
+    .empty-state {
+        background: linear-gradient(135deg, #e8f5f0 0%, #f0f8f4 100%);
+        border-radius: 12px;
+        border: 2px solid rgba(70, 194, 138, 0.1);
+    }
+    
+    .empty-state i {
+        color: #46c28a;
+    }
+    
+    .empty-state h5 {
+        color: #46c28a;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- En-tête des Missions -->
+<div class="dashboard-header" style="background: linear-gradient(135deg, #46c28a 0%, #3aa876 100%); color: white; padding: 2rem 0; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(70, 194, 138, 0.3);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="dashboard-title mb-3" style="color: white; font-weight: 700; font-size: 2.5rem;">
+                    <i class="fas fa-tasks me-3" style="color: #e8f5f0;"></i>Missions
+                </h1>
+                <p class="dashboard-subtitle mb-0" style="color: #e8f5f0; font-size: 1.1rem; font-weight: 400;">
+                    Gestion et suivi des missions d'assainissement urbain
+                </p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex flex-column align-items-end">
+                    <div class="mb-2">
+                        <span class="badge" style="background: rgba(255, 255, 255, 0.2); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">
+                            <i class="fas fa-clipboard-list me-2"></i>Suivi en temps réel
+                        </span>
+                    </div>
+                    <div>
+                        <span class="badge" style="background: rgba(255, 255, 255, 0.2); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem;">
+                            <i class="fas fa-users me-2"></i>Équipes actives
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <!-- Titre supprimé - maintenant dans l'en-tête -->
+            {% if user.role == 'ADMIN' or user.role == 'SUPERVISOR' %}
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newMissionModal">
+                <i class="fas fa-plus me-2"></i>Nouvelle mission
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card mission-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>Filtres
+                </h5>
+            </div>
+            <div class="card-body" style="padding: 1.5rem;">
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">Statut</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">Tous les statuts</option>
+                            <option value="ASSIGNED" {% if request.GET.status == 'ASSIGNED' %}selected{% endif %}>Assignée</option>
+                            <option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>En cours</option>
+                            <option value="DONE" {% if request.GET.status == 'DONE' %}selected{% endif %}>Terminée</option>
+                            <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Annulée</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="assigned_to" class="form-label">Assigné à</label>
+                        <select class="form-select" id="assigned_to" name="assigned_to">
+                            <option value="">Tous les agents</option>
+                            <!-- Options seront ajoutées dynamiquement -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="zone" class="form-label">Zone</label>
+                        <select class="form-select" id="zone" name="zone">
+                            <option value="">Toutes les zones</option>
+                            <!-- Options seront ajoutées dynamiquement -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-search me-2"></i>Filtrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des missions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card mission-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Liste des missions
+                    <span class="badge ms-2" style="background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid rgba(255, 255, 255, 0.3);">{{ missions.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                {% if missions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Description</th>
+                                    <th>Assigné à</th>
+                                    <th>Véhicule</th>
+                                    <th>Zone</th>
+                                    <th>Statut</th>
+                                    <th>Planifiée le</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mission in missions %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ mission.title }}</strong>
+                                        <br><small class="text-muted">ID: {{ mission.id|slice:":8" }}...</small>
+                                    </td>
+                                    <td>
+                                        {% if mission.description %}
+                                            {{ mission.description|truncatechars:50 }}
+                                        {% else %}
+                                            <span class="text-muted">Aucune description</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.assigned_to %}
+                                            <span class="badge bg-info">{{ mission.assigned_to.username }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Non assigné</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.vehicle %}
+                                            <span class="badge bg-secondary">{{ mission.vehicle.identifier }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.zone %}
+                                            <span class="badge bg-light text-dark">{{ mission.zone.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.status == 'ASSIGNED' %}
+                                            <span class="badge bg-warning">{{ mission.get_status_display }}</span>
+                                        {% elif mission.status == 'IN_PROGRESS' %}
+                                            <span class="badge bg-primary">{{ mission.get_status_display }}</span>
+                                        {% elif mission.status == 'DONE' %}
+                                            <span class="badge bg-success">{{ mission.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ mission.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if mission.scheduled_at %}
+                                            <small>{{ mission.scheduled_at|date:"d/m/Y H:i" }}</small>
+                                        {% else %}
+                                            <span class="text-muted">Non planifiée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info" onclick="viewMission({{ mission.id }})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% if mission.status == 'ASSIGNED' and mission.assigned_to == user %}
+                                            <button class="btn btn-sm btn-outline-success" onclick="startMission({{ mission.id }})">
+                                                <i class="fas fa-play"></i>
+                                            </button>
+                                            {% endif %}
+                                            {% if mission.status == 'IN_PROGRESS' and mission.assigned_to == user %}
+                                            <button class="btn btn-sm btn-outline-warning" onclick="completeMission({{ mission.id }})">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% endif %}
+                                            {% if user.role == 'ADMIN' or user.role == 'SUPERVISOR' %}
+                                            <button class="btn btn-sm btn-outline-primary" onclick="editMission({{ mission.id }})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 empty-state" style="margin: 2rem;">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <h5>Aucune mission trouvée</h5>
+                        <p style="color: #495057; margin-bottom: 1.5rem;">Il n'y a actuellement aucune mission correspondant à vos critères.</p>
+                        {% if user.role == 'ADMIN' or user.role == 'SUPERVISOR' %}
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newMissionModal">
+                            <i class="fas fa-plus me-2"></i>Créer une nouvelle mission
+                        </button>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour nouvelle mission -->
+{% if user.role == 'ADMIN' or user.role == 'SUPERVISOR' %}
+<div class="modal fade" id="newMissionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color: white; font-weight: 600;">
+                    <i class="fas fa-plus me-2"></i>Nouvelle mission
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="newMissionForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="missionTitle" class="form-label">Titre *</label>
+                                <input type="text" class="form-control" id="missionTitle" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="missionStatus" class="form-label">Statut</label>
+                                <select class="form-select" id="missionStatus">
+                                    <option value="ASSIGNED">Assignée</option>
+                                    <option value="IN_PROGRESS">En cours</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="missionDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="missionDescription" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="missionAssignedTo" class="form-label">Assigné à</label>
+                                <select class="form-select" id="missionAssignedTo">
+                                    <option value="">Sélectionner un agent...</option>
+                                    <!-- Options seront ajoutées dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="missionVehicle" class="form-label">Véhicule</label>
+                                <select class="form-select" id="missionVehicle">
+                                    <option value="">Sélectionner un véhicule...</option>
+                                    <!-- Options seront ajoutées dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="missionZone" class="form-label">Zone d'intervention</label>
+                                <select class="form-select" id="missionZone">
+                                    <option value="">Sélectionner une zone...</option>
+                                    <!-- Options seront ajoutées dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="missionScheduledAt" class="form-label">Planifiée le</label>
+                                <input type="datetime-local" class="form-control" id="missionScheduledAt">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Créer la mission</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal pour détails de mission -->
+<div class="modal fade" id="missionDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color: white; font-weight: 600;">
+                    <i class="fas fa-info-circle me-2"></i>Détails de la mission
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="missionDetailsContent">
+                <!-- Contenu chargé dynamiquement -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Fonction pour démarrer une mission
+function startMission(missionId) {
+    if (confirm('Êtes-vous sûr de vouloir démarrer cette mission ?')) {
+        fetch(`/api/missions/${missionId}/start/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status) {
+                alert('Mission démarrée avec succès !');
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        });
+    }
+}
+
+// Fonction pour terminer une mission
+function completeMission(missionId) {
+    if (confirm('Êtes-vous sûr de vouloir terminer cette mission ?')) {
+        fetch(`/api/missions/${missionId}/complete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status) {
+                alert('Mission terminée avec succès !');
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        });
+    }
+}
+
+// Fonction pour voir les détails d'une mission
+function viewMission(missionId) {
+    fetch(`/api/missions/${missionId}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('missionDetailsContent').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Titre</h6>
+                        <p>${data.title}</p>
+                        
+                        <h6>Description</h6>
+                        <p>${data.description || 'Aucune description'}</p>
+                        
+                        <h6>Statut</h6>
+                        <span class="badge bg-${getStatusColor(data.status)}">${data.status}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Assigné à</h6>
+                        <p>${data.assigned_to_name || 'Non assigné'}</p>
+                        
+                        <h6>Véhicule</h6>
+                        <p>${data.vehicle_identifier || 'Non assigné'}</p>
+                        
+                        <h6>Zone</h6>
+                        <p>${data.zone_name || 'Non spécifiée'}</p>
+                        
+                        <h6>Planifiée le</h6>
+                        <p>${data.scheduled_at ? new Date(data.scheduled_at).toLocaleString() : 'Non planifiée'}</p>
+                    </div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('missionDetailsModal')).show();
+        });
+}
+
+// Fonction pour obtenir la couleur du statut
+function getStatusColor(status) {
+    switch(status) {
+        case 'ASSIGNED': return 'warning';
+        case 'IN_PROGRESS': return 'primary';
+        case 'DONE': return 'success';
+        case 'CANCELLED': return 'danger';
+        default: return 'secondary';
+    }
+}
+
+// Gestion du formulaire de nouvelle mission
+document.getElementById('newMissionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('missionTitle').value,
+        description: document.getElementById('missionDescription').value,
+        assigned_to: document.getElementById('missionAssignedTo').value,
+        vehicle: document.getElementById('missionVehicle').value,
+        zone: document.getElementById('missionZone').value,
+        status: document.getElementById('missionStatus').value,
+        scheduled_at: document.getElementById('missionScheduledAt').value
+    };
+    
+    fetch('/api/missions/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.id) {
+            alert('Mission créée avec succès !');
+            location.reload();
+        } else {
+            alert('Erreur lors de la création de la mission');
+        }
+    });
+});
+
+// Chargement des données pour les formulaires
+document.addEventListener('DOMContentLoaded', function() {
+    // Charger les utilisateurs
+    fetch('/api/users/')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('missionAssignedTo');
+            data.forEach(user => {
+                if (user.role === 'AGENT' || user.role === 'SUPERVISOR') {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = user.username;
+                    select.appendChild(option);
+                }
+            });
+        });
+    
+    // Charger les véhicules
+    fetch('/api/vehicles/')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('missionVehicle');
+            data.forEach(vehicle => {
+                if (vehicle.active) {
+                    const option = document.createElement('option');
+                    option.value = vehicle.id;
+                    option.textContent = vehicle.identifier;
+                    select.appendChild(option);
+                }
+            });
+        });
+    
+    // Charger les zones
+    fetch('/api/zones/')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('missionZone');
+            data.forEach(zone => {
+                const option = document.createElement('option');
+                option.value = zone.id;
+                option.textContent = zone.name;
+                select.appendChild(option);
+            });
+        });
+});
+</script>
+{% endblock %}
